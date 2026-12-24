@@ -1,0 +1,30 @@
+# /etc/systemd/system/rhine.service
+# 用法：
+#   sudo cp deploy/rhine.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rhine
+#   sudo journalctl -u rhine -f          # 看日志
+
+[Unit]
+Description=Rhine Lab Archive System
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rhine-app
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3200
+Environment=DATA_DIR=/home/ubuntu/rhine-app/server/data
+# 随机密钥写在这里（不要提交到仓库）：
+#   openssl rand -hex 32
+Environment=SESSION_SECRET=CHANGE_ME_TO_A_RANDOM_64_HEX
+ExecStart=/usr/bin/node server/index.mjs
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

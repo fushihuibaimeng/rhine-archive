@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: rhine-archive
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SESSION_SECRET
+        generateValue: true        # Render 自动生成随机值
+      - key: DATABASE_URL
+        sync: false                # 部署时手动填 Neon 连接串
