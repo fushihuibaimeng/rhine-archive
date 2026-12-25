@@ -4,3 +4,6 @@ server/data/
 public/uploads/
 *.log
 .DS_Store
+art/
+reference/
+verification/
