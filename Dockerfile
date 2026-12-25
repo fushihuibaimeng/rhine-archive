@@ -17,6 +17,7 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3200 \
     DATA_DIR=/data \
+    PGLITE_DIR=/data/pg \
     UPLOAD_DIR=/data/uploads
 
 COPY package*.json ./

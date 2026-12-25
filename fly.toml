@@ -1,8 +1,11 @@
-# Fly.io 部署配置：一个小机器 + 一个 1GB 持久卷
-# 步骤：
-#   fly launch --no-deploy --name <你的名字>
+# Fly.io 部署：一台小机器 + 一个持久卷
+# 数据库直接用 PGlite（跑在卷上的 Postgres），不需要另外买数据库。
+#
+#   iwr https://fly.io/install.ps1 -useb | iex        # 装 flyctl（Windows PowerShell）
+#   fly auth signup / fly auth login
+#   fly launch --no-deploy --copy-config --name <你的名字>
 #   fly volumes create rhine_data --size 1 --region nrt
-#   fly secrets set SESSION_SECRET=$(openssl rand -hex 32)
+#   fly secrets set SESSION_SECRET=<64 位十六进制>
 #   fly deploy
 app = "rhine-archive"
 primary_region = "nrt"
@@ -15,7 +18,8 @@ primary_region = "nrt"
   HOST = "0.0.0.0"
   PORT = "3200"
   DATA_DIR = "/data"
-  UPLOAD_DIR = "/data/uploads"
+  PGLITE_DIR = "/data/pg"        # 数据库文件落在卷上
+  UPLOAD_DIR = "/data/uploads"   # 上传的封面图也落在卷上
 
 [[mounts]]
   source = "rhine_data"
@@ -24,9 +28,9 @@ primary_region = "nrt"
 [http_service]
   internal_port = 3200
   force_https = true
-  auto_stop_machines = "suspend"   # 空闲时挂起，访问自动唤醒，省额度
+  auto_stop_machines = "suspend"   # 空闲挂起，访问自动唤醒
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 0         # 只跑一台：PGlite 不能多实例同时写
 
   [http_service.concurrency]
     type = "requests"
@@ -35,4 +39,4 @@ primary_region = "nrt"
 
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "256mb"
+  memory = "512mb"                 # PGlite 是内存里的 Postgres，给足 512MB
